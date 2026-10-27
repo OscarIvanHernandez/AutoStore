@@ -32,8 +32,12 @@ import org.springframework.web.bind.annotation.RequestBody;
 @CrossOrigin(origins = "http://localhost:4200")
 public class VentaController {
 
-    @Autowired
-    private VentaService ventaService;
+
+    private final VentaService ventaService;
+
+    public VentaController (VentaService ventaService) {
+        this.ventaService = ventaService;
+    };
 
     // POST /api/ventas[cite: 1]
     @PostMapping
