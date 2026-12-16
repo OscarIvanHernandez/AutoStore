@@ -69,7 +69,8 @@ class ProductoControllerTest {
         Long id, 
         ProductoCategoria categoria, 
         ProductoMarca marca, 
-        String nombre) {
+        String nombre
+        ) {
 
         Producto producto = new Producto();
         producto.setId(id);

@@ -1,7 +1,10 @@
 package com.padawan.spring.systems.autostore_sys_web.controller;
 
 import static org.assertj.core.api.Assertions.assertThat;
+import static org.junit.jupiter.api.Assertions.assertEquals;
+import static org.junit.jupiter.api.Assertions.assertNotNull;
 import static org.mockito.ArgumentMatchers.any;
+import static org.mockito.Mockito.verify;
 import static org.mockito.Mockito.when;
 import static org.springframework.test.web.servlet.request.MockMvcRequestBuilders.post;
 import static org.springframework.test.web.servlet.result.MockMvcResultMatchers.jsonPath;
@@ -28,6 +31,9 @@ import com.fasterxml.jackson.databind.ObjectMapper;
 import com.jayway.jsonpath.JsonPath;
 import com.padawan.spring.systems.autostore_sys_web.model.EstadoPago;
 import com.padawan.spring.systems.autostore_sys_web.model.EstadoVenta;
+import com.padawan.spring.systems.autostore_sys_web.model.Producto;
+import com.padawan.spring.systems.autostore_sys_web.model.ProductoCategoria;
+import com.padawan.spring.systems.autostore_sys_web.model.ProductoMarca;
 import com.padawan.spring.systems.autostore_sys_web.model.ProductoVentaDTO;
 import com.padawan.spring.systems.autostore_sys_web.model.TipoVenta;
 import com.padawan.spring.systems.autostore_sys_web.model.Venta;
@@ -84,7 +90,7 @@ public class VentaControllerTest {
     };
 
     // ==========================
-    // 🧹 Crear 
+    // Crear 
     // ==========================
     @Test 
     @DisplayName ("Debe regresar un estado 201 ante la creacion de una venta correctamente")
@@ -103,6 +109,46 @@ public class VentaControllerTest {
         assertThat(respuesta.getStatusCode()).isEqualTo(HttpStatus.CREATED);
         assertThat(respuesta.getBody().getId()).isEqualTo(1L);
         assertThat(respuesta.getBody().getEfectivoRecibido()).isEqualTo(venta.getEfectivoRecibido());
+    };
+
+    // ==========================
+    // Listar 
+    // ==========================
+    /*@Test 
+    @DisplayName ("Debe retornar una lista de todos los productos existentes")
+    void obtenerTodos_Productos() {
+        ProductoCategoria categoria = new ProductoCategoria();
+        categoria.setNombre("Filtros");
+        ProductoMarca marca = new ProductoMarca();
+        marca.setNombre("Gonher");
+        ProductoCategoria categoria2 = new ProductoCategoria();
+        categoria2.setNombre("Transmición");
+        ProductoMarca marca2 = new ProductoMarca();
+        marca2.setNombre("Motorcraft");
+
+        Producto prod1 = crearProducto(1L, categoria, marca, "GP-01");
+        Producto prod2 = crearProducto(2L, categoria, marca, "GP-11");
+        Producto prod3 = crearProducto(3L, categoria2, marca2, "Automatica");
+        prod3.setActivo(false);
+
+        List<Producto> productos = Arrays.asList(prod1, prod2, prod3);
+
+        when(productoService.listarTodos()).thenReturn(productos);
+
+        List<Producto> respuesta = productoController.getAll();
+
+        assertNotNull(respuesta);
+        assertEquals(3, respuesta.size());
+        assertEquals("GP-01", respuesta.get(0).getNombre());
+        assertEquals("GP-11", respuesta.get(1).getNombre());
+        assertEquals("Automatica", respuesta.get(2).getNombre());
+
+        verify(productoService).listarTodos();
+    };*/
+    @Test 
+    @DisplayName ("Debe regresar una lista de todas las ventas existentes no canceladas")
+    void listar_VentasRealizadasOk(){
+        
     };
 
     @Test
@@ -127,7 +173,7 @@ public class VentaControllerTest {
                 .andExpect(jsonPath("$.id").value(1));
     };
     // ==========================
-    // 🧹 Regla de negocio 
+    // Regla de negocio 
     // ==========================
     @Test
     @DisplayName ("Debe verificar que el servicio lanza IllegalStateException")
