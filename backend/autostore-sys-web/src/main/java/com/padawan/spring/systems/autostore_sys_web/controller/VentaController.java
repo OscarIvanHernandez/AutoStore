@@ -4,8 +4,8 @@ import java.util.List;
 import java.util.Map;
 import java.util.HashMap;
 
-import org.springframework.beans.factory.annotation.Autowired;
 import org.springframework.data.jpa.domain.Specification;
+import org.springframework.http.HttpStatus;
 import org.springframework.http.ResponseEntity;
 import org.springframework.web.bind.annotation.CrossOrigin;
 import org.springframework.web.bind.annotation.GetMapping;
@@ -19,6 +19,8 @@ import com.padawan.spring.systems.autostore_sys_web.model.TipoVenta;
 import com.padawan.spring.systems.autostore_sys_web.model.VentaRequestDTO;
 import com.padawan.spring.systems.autostore_sys_web.repository.specs.VentaSpecification;
 import com.padawan.spring.systems.autostore_sys_web.service.VentaService;
+
+import jakarta.validation.Valid;
 
 import org.springframework.web.bind.annotation.PostMapping;
 import org.springframework.web.bind.annotation.PutMapping;
@@ -41,8 +43,9 @@ public class VentaController {
 
     // POST /api/ventas[cite: 1]
     @PostMapping
-    public ResponseEntity<Venta> crearVenta(@RequestBody VentaRequestDTO request) {
-        return ResponseEntity.ok(ventaService.crearVenta(request));
+    public ResponseEntity<Venta> crearVenta(@Valid @RequestBody VentaRequestDTO request) {
+        Venta venta = ventaService.crearVenta(request);
+        return ResponseEntity.status(HttpStatus.CREATED).body(venta);
     };
 
     @org.springframework.web.bind.annotation.ExceptionHandler(IllegalStateException.class)
