@@ -218,6 +218,43 @@ public class VentaControllerTest {
     };
 
     @Test
+    @DisplayName("GET /api/ventas/search?estadoVenta=DEVOLUCION_PARCIAL - Debe listar ventas con DEVOLUCION_PARCIAL")
+    void listar_VentasDevueltas_Parcial() throws Exception {
+        List<Venta> ventas = Arrays.asList(crearVenta(1L), crearVenta(2L));
+        ventas.forEach(venta -> venta.setEstado(EstadoVenta.DEVOLUCION_PARCIAL));
+    
+        when(ventaService.buscarConEspecificacion(any())).thenReturn(ventas);
+    
+        mockMvc.perform(get("/api/ventas/search")
+                .param("estadoVenta", "DEVOLUCION_PARCIAL"))
+                .andExpect(status().isOk())
+                .andExpect(jsonPath("$", hasSize(2)))
+                .andExpect(jsonPath("$[0].estado").value("DEVOLUCION_PARCIAL"))
+                .andExpect(jsonPath("$[1].estado").value("DEVOLUCION_PARCIAL"));
+    
+        verify(ventaService).buscarConEspecificacion(any());
+    };
+    
+
+    @Test
+    @DisplayName("GET /api/ventas/search?estadoVenta=DEVOLUCION_TOTAL - Debe listar ventas con DEVOLUCION_TOTAL")
+    void listar_VentasDevueltas_Total() throws Exception {
+        List<Venta> ventas = Arrays.asList(crearVenta(1L), crearVenta(2L));
+        ventas.forEach(venta -> venta.setEstado(EstadoVenta.DEVOLUCION_TOTAL));
+    
+        when(ventaService.buscarConEspecificacion(any())).thenReturn(ventas);
+    
+        mockMvc.perform(get("/api/ventas/search")
+                .param("estadoVenta", "DEVOLUCION_TOTAL"))
+                .andExpect(status().isOk())
+                .andExpect(jsonPath("$", hasSize(2)))
+                .andExpect(jsonPath("$[0].estado").value("DEVOLUCION_TOTAL"))
+                .andExpect(jsonPath("$[1].estado").value("DEVOLUCION_TOTAL"));
+    
+        verify(ventaService).buscarConEspecificacion(any());
+    };
+    
+    @Test
     @DisplayName("GET /api/ventas - Debe regresar una lista de todas las ventas existentes con diferentes estados HTTP 200")
     void listar_VentasRealizadasConDiferentesEstados() throws Exception {
         List<Venta> ventas = Arrays.asList(crearVenta(1L), crearVenta(2L), crearVenta(3L), crearVenta(4L));
