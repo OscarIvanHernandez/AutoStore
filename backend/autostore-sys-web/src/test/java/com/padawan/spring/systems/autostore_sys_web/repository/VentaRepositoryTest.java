@@ -169,7 +169,7 @@ class VentaRepositoryTest {
         entityManager.flush();
 
         List<Venta> resultado = ventaRepository.findAll(
-                VentaSpecification.filtrar(cliente.getId(), 6, 2025, TipoVenta.CREDITO, null));
+                VentaSpecification.filtrar(cliente.getId(), 6, 2025, TipoVenta.CREDITO, null, null));
 
         assertThat(resultado)
                 .extracting(Venta::getId)
@@ -190,7 +190,7 @@ class VentaRepositoryTest {
         entityManager.flush();
 
         List<Venta> resultado = ventaRepository.findAll(
-                VentaSpecification.filtrar(null, null, null, null, "MARÍA"));
+                VentaSpecification.filtrar(null, null, null, null, null, "MARÍA"));
 
         assertThat(resultado)
                 .extracting(Venta::getId)
@@ -206,7 +206,7 @@ class VentaRepositoryTest {
         entityManager.flush();
 
         List<Venta> resultado = ventaRepository.findAll(
-                VentaSpecification.filtrar(null, null, null, null, "V-" + esperada.getId()));
+                VentaSpecification.filtrar(null, null, null, null, null, "V-" + esperada.getId()));
 
         assertThat(resultado)
                 .extracting(Venta::getId)
@@ -226,10 +226,29 @@ class VentaRepositoryTest {
         entityManager.flush();
 
         List<Venta> resultado = ventaRepository.findAll(
-                VentaSpecification.filtrar(null, null, null, null, "crédito"));
+                VentaSpecification.filtrar(null, null, null, null, null, "crédito"));
 
         assertThat(resultado)
                 .extracting(Venta::getId)
                 .containsExactly(esperada.getId());
+    };
+
+    @Test
+    @DisplayName("Debe filtrar ventas por estado")
+    void buscarPorEspecificacion_EstadoCancelada() {
+        Cliente cliente = crearCliente("Cliente estado", "5557777777");
+        Venta cancelada = crearVenta(cliente.getId(), TipoVenta.CONTADO, LocalDateTime.now());
+        cancelada.setEstado(EstadoVenta.CANCELADA);
+        Venta completada = crearVenta(cliente.getId(), TipoVenta.CONTADO, LocalDateTime.now());
+        entityManager.persist(cancelada);
+        entityManager.persist(completada);
+        entityManager.flush();
+
+        List<Venta> resultado = ventaRepository.findAll(
+                VentaSpecification.filtrar(null, null, null, null, EstadoVenta.CANCELADA, null));
+
+        assertThat(resultado)
+                .extracting(Venta::getId)
+                .containsExactly(cancelada.getId());
     };
 };

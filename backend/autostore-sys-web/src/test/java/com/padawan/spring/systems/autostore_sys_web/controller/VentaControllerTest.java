@@ -200,6 +200,24 @@ public class VentaControllerTest {
     };
 
     @Test
+    @DisplayName("GET /api/ventas/search?estadoVenta=CANCELADA - Debe listar ventas canceladas")
+    void listar_VentasCanceladas() throws Exception {
+        List<Venta> ventas = Arrays.asList(crearVenta(1L), crearVenta(2L));
+        ventas.forEach(venta -> venta.setEstado(EstadoVenta.CANCELADA));
+    
+        when(ventaService.buscarConEspecificacion(any())).thenReturn(ventas);
+    
+        mockMvc.perform(get("/api/ventas/search")
+                .param("estadoVenta", "CANCELADA"))
+                .andExpect(status().isOk())
+                .andExpect(jsonPath("$", hasSize(2)))
+                .andExpect(jsonPath("$[0].estado").value("CANCELADA"))
+                .andExpect(jsonPath("$[1].estado").value("CANCELADA"));
+    
+        verify(ventaService).buscarConEspecificacion(any());
+    };
+
+    @Test
     @DisplayName("GET /api/ventas - Debe regresar una lista de todas las ventas existentes con diferentes estados HTTP 200")
     void listar_VentasRealizadasConDiferentesEstados() throws Exception {
         List<Venta> ventas = Arrays.asList(crearVenta(1L), crearVenta(2L), crearVenta(3L), crearVenta(4L));

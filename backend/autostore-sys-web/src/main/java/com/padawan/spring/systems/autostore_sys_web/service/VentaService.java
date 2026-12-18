@@ -202,7 +202,7 @@ public class VentaService {
     };
 
     public List<Venta> buscarVentas(Long clienteId, Integer mes, Integer anio, TipoVenta tipoVenta, String q) {
-        Specification<Venta> spec = VentaSpecification.filtrar(clienteId, mes, anio, tipoVenta, q);
+        Specification<Venta> spec = VentaSpecification.filtrar(clienteId, mes, anio, tipoVenta, null, q);
         return ventaRepository.findAll(spec);
     };
 
