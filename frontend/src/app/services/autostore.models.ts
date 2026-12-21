@@ -2,7 +2,9 @@ export interface ProductoInterface {
   id?: number;
   nombre: string;
   marca: string;
+  marcaId?: number;
   categoria: string;
+  categoriaId?: number;
   proveedor?: string;
   precioCompra: number;
   precioVentaMostrador: number;
@@ -11,6 +13,25 @@ export interface ProductoInterface {
   stockMinimo: number;
   foto?: string;
   activo?: boolean;
+}
+
+export interface CatalogoProductoInterface {
+  id?: number;
+  nombre: string;
+  activo: boolean;
+}
+
+export interface ProductoApiInterface extends Omit<ProductoInterface, 'marca' | 'categoria'> {
+  marca: CatalogoProductoInterface;
+  categoria: CatalogoProductoInterface;
+}
+
+export interface ProductoRequestInterface extends Omit<
+  ProductoInterface,
+  'id' | 'marca' | 'marcaId' | 'categoria' | 'categoriaId'
+> {
+  marca: { id: number };
+  categoria: { id: number };
 }
 
 export interface AjusteRequestInterface {
@@ -68,6 +89,8 @@ export interface VentaInterface {
   subtotal: number;
   descuento: number;
   total: number;
+  saldoPendiente: number | null;
+  estadoPago: 'PENDIENTE' | 'PARCIAL' | 'PAGADO' | null;
   efectivoRecibido?: number | null;
   cambio?: number | null;
   tipoVenta: 'CONTADO' | 'CREDITO';
@@ -112,6 +135,7 @@ export interface Cliente {
 
 export interface Abono {
   id: number;
+  ventaId?: number | null;
   cliente?: Cliente;
   monto: number;
   fecha: string;

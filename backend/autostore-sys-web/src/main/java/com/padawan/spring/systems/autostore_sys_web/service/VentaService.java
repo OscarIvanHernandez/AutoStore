@@ -8,20 +8,19 @@ import java.util.List;
 import java.util.Map;
 import java.util.Optional;
 
-import org.springframework.beans.factory.annotation.Autowired;
 import org.springframework.data.jpa.domain.Specification;
 import org.springframework.stereotype.Service;
 
 import com.padawan.spring.systems.autostore_sys_web.model.Cliente;
 import com.padawan.spring.systems.autostore_sys_web.model.DetalleVenta;
 import com.padawan.spring.systems.autostore_sys_web.model.EstadoVenta;
+import com.padawan.spring.systems.autostore_sys_web.model.EstadoPago;
 import com.padawan.spring.systems.autostore_sys_web.model.Producto;
 import com.padawan.spring.systems.autostore_sys_web.model.ProductoVentaDTO;
 import com.padawan.spring.systems.autostore_sys_web.model.TipoVenta;
 import com.padawan.spring.systems.autostore_sys_web.model.Venta;
 import com.padawan.spring.systems.autostore_sys_web.model.VentaRequestDTO;
 import com.padawan.spring.systems.autostore_sys_web.repository.ClienteRepository;
-import com.padawan.spring.systems.autostore_sys_web.repository.DetalleVentaRepository;
 import com.padawan.spring.systems.autostore_sys_web.repository.ProductoRepository;
 import com.padawan.spring.systems.autostore_sys_web.repository.VentaRepository;
 import com.padawan.spring.systems.autostore_sys_web.repository.specs.VentaSpecification;
@@ -31,13 +30,20 @@ import jakarta.transaction.Transactional;
 @Service
 public class VentaService {
 
-    @Autowired
-    private VentaRepository ventaRepository;
-    @Autowired
-    private DetalleVentaRepository detalleVentaRepository;
-    @Autowired
-    private ProductoRepository productoRepository;
-    @Autowired ClienteRepository clienteRepository;
+    
+    private final VentaRepository ventaRepository;
+    private final ProductoRepository productoRepository;
+    private final ClienteRepository clienteRepository;
+
+    public VentaService(
+        VentaRepository ventaRepository,
+        ProductoRepository productoRepository,
+        ClienteRepository clienteRepository
+    ) {
+        this.ventaRepository = ventaRepository;
+        this.productoRepository = productoRepository;
+        this.clienteRepository = clienteRepository;
+    }
 
     @Transactional
     public Venta crearVenta(VentaRequestDTO request) {
@@ -144,6 +150,7 @@ public class VentaService {
             clienteRepository.save(cliente);
 
             venta.setClienteId(cliente.getId());
+            venta.setCliente(cliente);
             
         };
         if (tipoVenta == TipoVenta.CONTADO) {
@@ -156,6 +163,16 @@ public class VentaService {
         } else {
             venta.setEfectivoRecibido(efectivoRecibido);
             venta.setCambio(BigDecimal.ZERO);
+        };
+
+        BigDecimal saldoPendiente = totalFinal.subtract(efectivoRecibido).max(BigDecimal.ZERO);
+        venta.setSaldoPendiente(saldoPendiente);
+        if (saldoPendiente.signum() == 0) {
+            venta.setEstadoPago(EstadoPago.PAGADO);
+        } else if (efectivoRecibido.signum() == 0) {
+            venta.setEstadoPago(EstadoPago.PENDIENTE);
+        } else {
+            venta.setEstadoPago(EstadoPago.PARCIAL);
         };
 
         return ventaRepository.save(venta);
@@ -185,7 +202,7 @@ public class VentaService {
     };
 
     public List<Venta> buscarVentas(Long clienteId, Integer mes, Integer anio, TipoVenta tipoVenta, String q) {
-        Specification<Venta> spec = VentaSpecification.filtrar(clienteId, mes, anio, tipoVenta, q);
+        Specification<Venta> spec = VentaSpecification.filtrar(clienteId, mes, anio, tipoVenta, null, q);
         return ventaRepository.findAll(spec);
     };
 

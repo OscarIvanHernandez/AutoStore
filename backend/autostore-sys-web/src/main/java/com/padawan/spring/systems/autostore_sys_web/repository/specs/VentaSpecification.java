@@ -13,12 +13,13 @@ import jakarta.persistence.criteria.Predicate;
 import org.springframework.data.jpa.domain.Specification;
 
 import com.padawan.spring.systems.autostore_sys_web.model.Cliente;
+import com.padawan.spring.systems.autostore_sys_web.model.EstadoVenta;
 import com.padawan.spring.systems.autostore_sys_web.model.TipoVenta;
 import com.padawan.spring.systems.autostore_sys_web.model.Venta;
 
 public class VentaSpecification {
 
-    public static Specification<Venta> filtrar(Long clienteId, Integer mes, Integer anio, TipoVenta tipoVenta, String q) {
+    public static Specification<Venta> filtrar(Long clienteId, Integer mes, Integer anio, TipoVenta tipoVenta, EstadoVenta estadoVenta, String q) {
         return (root, query, cb) -> {
             List<Predicate> predicates = new ArrayList<>();
 
@@ -64,10 +65,14 @@ public class VentaSpecification {
                     predicates.add(cb.or(coincidencias.toArray(new Predicate[0])));
                 }
             };
-
+            // 4. Buscar por tipoVenta
             if (tipoVenta != null) {
                 predicates.add(cb.equal(root.get("tipoVenta"), tipoVenta));
-            }
+            };
+            // 5. Buscar por estadoVenta
+            if (estadoVenta != null) {
+                predicates.add(cb.equal(root.get("estado"), estadoVenta));
+            };
             return cb.and(predicates.toArray(new Predicate[0]));
         };
     };

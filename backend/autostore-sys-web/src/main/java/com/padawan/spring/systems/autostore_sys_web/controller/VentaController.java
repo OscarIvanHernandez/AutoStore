@@ -4,8 +4,8 @@ import java.util.List;
 import java.util.Map;
 import java.util.HashMap;
 
-import org.springframework.beans.factory.annotation.Autowired;
 import org.springframework.data.jpa.domain.Specification;
+import org.springframework.http.HttpStatus;
 import org.springframework.http.ResponseEntity;
 import org.springframework.web.bind.annotation.CrossOrigin;
 import org.springframework.web.bind.annotation.GetMapping;
@@ -15,10 +15,13 @@ import org.springframework.web.bind.annotation.RequestParam;
 import org.springframework.web.bind.annotation.RestController;
 
 import com.padawan.spring.systems.autostore_sys_web.model.Venta;
+import com.padawan.spring.systems.autostore_sys_web.model.EstadoVenta;
 import com.padawan.spring.systems.autostore_sys_web.model.TipoVenta;
 import com.padawan.spring.systems.autostore_sys_web.model.VentaRequestDTO;
 import com.padawan.spring.systems.autostore_sys_web.repository.specs.VentaSpecification;
 import com.padawan.spring.systems.autostore_sys_web.service.VentaService;
+
+import jakarta.validation.Valid;
 
 import org.springframework.web.bind.annotation.PostMapping;
 import org.springframework.web.bind.annotation.PutMapping;
@@ -32,13 +35,18 @@ import org.springframework.web.bind.annotation.RequestBody;
 @CrossOrigin(origins = "http://localhost:4200")
 public class VentaController {
 
-    @Autowired
-    private VentaService ventaService;
+
+    private final VentaService ventaService;
+
+    public VentaController (VentaService ventaService) {
+        this.ventaService = ventaService;
+    };
 
     // POST /api/ventas[cite: 1]
     @PostMapping
-    public ResponseEntity<Venta> crearVenta(@RequestBody VentaRequestDTO request) {
-        return ResponseEntity.ok(ventaService.crearVenta(request));
+    public ResponseEntity<Venta> crearVenta(@Valid @RequestBody VentaRequestDTO request) {
+        Venta venta = ventaService.crearVenta(request);
+        return ResponseEntity.status(HttpStatus.CREATED).body(venta);
     };
 
     @org.springframework.web.bind.annotation.ExceptionHandler(IllegalStateException.class)
@@ -81,8 +89,9 @@ public class VentaController {
             @RequestParam(required = false) Integer mes,
             @RequestParam(required = false) Integer anio,
             @RequestParam(required = false) TipoVenta tipoVenta,
+            @RequestParam(required = false) EstadoVenta estadoVenta,
             @RequestParam(required = false) String q) {
-        Specification<Venta> spec = VentaSpecification.filtrar(clienteId, mes, anio, tipoVenta, q);
+        Specification<Venta> spec = VentaSpecification.filtrar(clienteId, mes, anio, tipoVenta, estadoVenta, q);
         List<Venta> resultados = ventaService.buscarConEspecificacion(spec);
         return ResponseEntity.ok(resultados);
     };
